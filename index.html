@@ -555,6 +555,36 @@ html.portfolio-lock,html.portfolio-lock body{overflow:hidden!important}html.port
 #experiencia:not(.scene-visible) .orbit-motion svg *{animation-play-state:paused!important}
 @media(pointer:coarse){.grain{display:none}.pwh-face:before{display:none}.pwh-charm{filter:none}.method-word{will-change:auto}.deal-app{will-change:auto}}
 
+
+/* V54: lightweight Reveal Text on touch screens; release animation resources after reveal. */
+.creative-method .word-pending .method-word{filter:none;transform:none}
+.creative-method .word-active .method-word{will-change:auto}
+@media(max-width:900px),(pointer:coarse){
+ .creative-method .word-active .method-word{animation-name:method-mobile-word-in;animation-duration:.64s;filter:none}
+ .creative-method .method-head.word-active{animation:method-mobile-heading-focus .38s ease-out both}
+ @keyframes method-mobile-word-in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+ @keyframes method-mobile-heading-focus{from{filter:blur(5px)}to{filter:none}}
+}
+@media(prefers-reduced-motion:reduce){.creative-method .method-head.word-active,.creative-method .word-active .method-word{animation:none;filter:none;transform:none;opacity:1}}
+
+
+/* V54: iOS-safe hero stacking and a lightweight rotating orbit. */
+html.ios-compat #experiencia .stage{isolation:isolate;z-index:0;overflow:hidden;position:-webkit-sticky;position:sticky;top:0;}
+html.ios-compat #experiencia .orbit-scene{z-index:0;will-change:auto;transform-origin:50% 50%;}
+html.ios-compat #experiencia .scene-shade{z-index:1;will-change:auto;}
+html.ios-compat #experiencia .hero-text,html.ios-compat #experiencia .second{z-index:2;will-change:auto;}
+html.ios-compat #experiencia .orbit-motion{will-change:auto;}
+html.ios-compat #experiencia .orbit-motion svg{display:block;filter:none;overflow:visible;transform-origin:50% 50%;}
+html.ios-compat #experiencia .orbit-motion svg circle{filter:none;animation:none!important;}
+html.ios-compat #experiencia .orbit-glow{filter:none;background:radial-gradient(ellipse at center,#813c8f20 0%,#633a8e19 32%,#263f6320 53%,transparent 73%);opacity:1;}
+html.ios-compat #experiencia .hero-text>*{animation:none!important;opacity:1;visibility:visible;}
+@media(prefers-reduced-motion:no-preference){
+ html.ios-compat #experiencia .orbit-motion svg{animation:ios-orbit-spin 38s linear infinite;animation-play-state:paused;}
+ html.ios-compat #experiencia.scene-visible .orbit-motion svg{animation-play-state:running;}
+ @keyframes ios-orbit-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+}
+@media(prefers-reduced-motion:reduce){html.ios-compat #experiencia .stage{height:auto;min-height:var(--ios-content,100vh);position:relative;}html.ios-compat #experiencia.hero{height:auto;}html.ios-compat #experiencia .hero-text{position:relative;left:auto;top:auto;transform:none!important;opacity:1!important;margin:0 auto;padding:110px 0 65px;}html.ios-compat #experiencia .second{position:relative;inset:auto;opacity:1!important;transform:none!important;padding:50px 20px 80px;} }
+
 </style></head><body><header inert aria-hidden="true"><a class="brand" href="#inicio"><img src="assets/imagen-a1f4215b60bf31b0.png" alt=""><span>CREATIVO<small>SOLUCIONES</small></span></a><nav><a href="#servicios">Qué hacemos</a><a href="#experiencia">Experiencia</a><a href="#aplicaciones">Trabajos</a><a href="#contacto">Contacto</a></nav><a class="pill" href="#contacto">Hablemos <span>↗</span></a></header><main><section class="section web-experience" id="inicio" aria-label="Creativo Soluciones — desarrollo web y experiencias digitales">
   <div class="pwh" id="pendulum-web" aria-label="Experiencia interactiva: de una web convencional a una web que genera oportunidades">
     <div class="sr-only"><h1>Creativo Soluciones: tecnología que abre posibilidades</h1><p>Desarrollamos software, sitios web y landings a medida para simplificar procesos, diferenciar tu marca y generar oportunidades de venta.</p></div><div class="pwh-face pwh-answer" aria-hidden="true"><div class="pwh-copy"><h3 class="pwh-headline"><span>Webs que no pasan</span><span>desapercibidas.</span></h3><p class="pwh-desc">Creamos sitios y landings a medida que destacan tu marca.</p></div></div>
@@ -635,20 +665,25 @@ const hero=document.querySelector('.hero'),stage=document.querySelector('.stage'
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 let target=0,p=0,mx=0,my=0,x=0,y=0,raf=0;
-let heroVisible=true;
-function update(){if(!heroVisible)return;const compact=matchMedia("(max-width:900px) and (orientation:portrait)").matches;const raw=clamp(-hero.getBoundingClientRect().top/Math.max(1,hero.offsetHeight-stage.offsetHeight));target=reduced?0:clamp(raw/(compact?.82:1));if(iosCompat&&!reduced){target=clamp(raw/.82);p=target;}else if(compact&&raw>=.90&&!reduced)p=1;wake()}
-function wake(){if(!raf&&heroVisible&&!document.hidden)raf=requestAnimationFrame(frame)}
-function frame(){raf=0;if(!heroVisible||document.hidden)return;p+=(target-p)*.13;x+=(mx-x)*.1;y+=(my-y)*.1;
-if(Math.abs(target-p)<.001)p=target;if(Math.abs(mx-x)<.05)x=mx;if(Math.abs(my-y)<.05)y=my;
-const first=1-clamp(p*2.6),next=clamp((p-.40)*3.2);
-scene.style.transform=`scale(${1+p*2.15})`;scene.style.opacity=String(1-p*.78);motion.style.transform=`translate(${x}px,${y}px)`;
-shade.style.opacity=String(1-p*.28);copy.style.opacity=String(first);copy.style.transform=`translate(-50%,calc(-50% - ${p*85}px))`;copy.style.pointerEvents=first>.5?'auto':'none';copy.inert=first<.2;
-second.style.opacity=String(next);second.style.transform=`scale(${.94+p*.06})`;
-if(Math.abs(target-p)>.001||Math.abs(mx-x)>.05||Math.abs(my-y)>.05)wake();}
+let heroVisible=true,heroDirty=true,heroLast=-1;
+const heroCompact=matchMedia('(max-width:900px) and (orientation:portrait)');
+function update(){heroDirty=true;if(heroVisible)wake();}
+function wake(){if(!raf&&heroVisible&&!document.hidden)raf=requestAnimationFrame(frame);}
+function frame(){raf=0;if(!heroVisible||document.hidden)return;
+ if(heroDirty){heroDirty=false;const r=hero.getBoundingClientRect(),raw=clamp(-r.top/Math.max(1,hero.offsetHeight-stage.offsetHeight));target=reduced?0:clamp(raw/((heroCompact.matches||iosCompat)?.82:1));if(iosCompat)p=target;else if(heroCompact.matches&&raw>=.90&&!reduced)p=1;}
+ p+=(target-p)*.13;x+=(mx-x)*.1;y+=(my-y)*.1;
+ if(Math.abs(target-p)<.001)p=target;if(Math.abs(mx-x)<.05)x=mx;if(Math.abs(my-y)<.05)y=my;
+ const first=1-clamp(p*(iosCompat?1.85:2.6)),next=clamp((p-(iosCompat?.30:.40))*(iosCompat?2.6:3.2));
+ if(Math.abs(p-heroLast)>.0001){heroLast=p;scene.style.transform=`scale(${1+p*(iosCompat?1.25:2.15)})`;scene.style.opacity=String(1-p*.78);shade.style.opacity=String(1-p*.28);copy.style.opacity=String(first);copy.style.transform=`translate(-50%,calc(-50% - ${p*85}px))`;copy.style.pointerEvents=first>.5?'auto':'none';if('inert' in copy)copy.inert=first<.2;second.style.opacity=String(next);second.style.transform=`scale(${.94+p*.06})`;}
+ if(!iosCompat)motion.style.transform=`translate(${x}px,${y}px)`;
+ if(Math.abs(target-p)>.001||Math.abs(mx-x)>.05||Math.abs(my-y)>.05)wake();
+}
 new IntersectionObserver((entries,io)=>{if(entries[0].isIntersecting){hero.classList.add('hero-enter');io.disconnect();}},{threshold:.08}).observe(hero);
-addEventListener('scroll',update,{passive:true});addEventListener('resize',update,{passive:true});
-new IntersectionObserver(([e])=>{heroVisible=e.isIntersecting;hero.classList.toggle('scene-visible',heroVisible);if(heroVisible)update();else if(raf){cancelAnimationFrame(raf);raf=0;}},{rootMargin:'120px 0px'}).observe(hero);document.addEventListener('visibilitychange',()=>{if(!document.hidden)update();});
-if(!reduced){stage.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const r=stage.getBoundingClientRect();mx=(e.clientX-r.left-r.width/2)*.025;my=(e.clientY-r.top-r.height/2)*.025;wake()});stage.addEventListener('pointerleave',()=>{mx=my=0;wake()})}update();
+addEventListener('scroll',update,{passive:true});addEventListener('resize',update,{passive:true});addEventListener('pageshow',update);
+if(iosCompat&&window.visualViewport){visualViewport.addEventListener('scroll',update,{passive:true});visualViewport.addEventListener('resize',update,{passive:true});}
+new IntersectionObserver(([e])=>{heroVisible=e.isIntersecting;hero.classList.toggle('scene-visible',heroVisible);if(heroVisible){if(iosCompat)hero.classList.add('hero-enter');update();}else if(raf){cancelAnimationFrame(raf);raf=0;}},{rootMargin:'120px 0px'}).observe(hero);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)update();});
+if(!reduced&&!iosCompat){stage.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const r=stage.getBoundingClientRect();mx=(e.clientX-r.left-r.width/2)*.025;my=(e.clientY-r.top-r.height/2)*.025;wake()});stage.addEventListener('pointerleave',()=>{mx=my=0;wake()})}update();
 const observer=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');observer.unobserve(e.target)}}),{threshold:.12});document.querySelectorAll('.reveal').forEach(e=>observer.observe(e));
 
 // Accessible accordion: one expanded service at a time; all rows are keyboard-operable.
@@ -1035,8 +1070,41 @@ serviceButtons.forEach(button=>button.addEventListener('click',()=>{
  if(media.addEventListener)media.addEventListener('change',reflow);else media.addListener(reflow);build();
 })();
 </script><script>(()=>{const root=document.getElementById('preguntas-frecuentes');if(!root)return;const buttons=Array.from(root.querySelectorAll('.creativo-faq-trigger'));const set=(b,open)=>{b.setAttribute('aria-expanded',String(open));b.closest('.creativo-faq-item').classList.toggle('is-open',open);document.getElementById(b.getAttribute('aria-controls')).setAttribute('aria-hidden',String(!open));};buttons.forEach((b,i)=>{b.addEventListener('click',()=>{const open=b.getAttribute('aria-expanded')!=='true';buttons.forEach(x=>set(x,x===b&&open));});b.addEventListener('keydown',e=>{const next={ArrowDown:(i+1)%buttons.length,ArrowUp:(i+buttons.length-1)%buttons.length,Home:0,End:buttons.length-1}[e.key];if(next!==undefined){e.preventDefault();buttons[next].focus();}});});})();</script><script>(()=>{const root=document.getElementById('pie');if(!root)return;const word=root.querySelector('.csf-word'),box=root.querySelector('.csf-word-box'),inner=root.querySelector('.csf-word-in'),letters=Array.from(root.querySelectorAll('.csf-letter'));const reduce=matchMedia('(prefers-reduced-motion: reduce)');let frame=0,visible=false,seen=false,beam=58,x=0,y=0,g=0,px=0,py=0,inside=false,last=0;function fit(){inner.style.fontSize='100px';const st=getComputedStyle(box),target=box.clientWidth-parseFloat(st.paddingLeft)-parseFloat(st.paddingRight),size=.88*Math.min(target*.42,100*target/Math.max(1,inner.offsetWidth));inner.style.fontSize=size+'px';word.style.height=(size*.98)+'px';const r=root.getBoundingClientRect();root.style.setProperty('--rw',r.width+'px');root.style.setProperty('--rh',r.height+'px');const top=word.offsetTop;root.style.setProperty('--word-top',top+'px');root.style.setProperty('--word-bottom',(top+size*.95)+'px');letters.forEach(el=>{let xx=0,yy=0,n=el;while(n&&n!==root){xx+=n.offsetLeft;yy+=n.offsetTop;n=n.offsetParent;}el.style.setProperty('--lx',xx+'px');el.style.setProperty('--ly',yy+'px');});root.classList.add('ready');}fit();if(window.ResizeObserver)new ResizeObserver(fit).observe(box);else addEventListener('resize',fit);if(document.fonts)document.fonts.ready.then(fit);function paint(){root.style.setProperty('--beam',beam.toFixed(2)+'%');root.style.setProperty('--px',x.toFixed(1)+'px');root.style.setProperty('--py',y.toFixed(1)+'px');root.style.setProperty('--glow',g.toFixed(3));}function tick(now){frame=0;if(!visible||reduce.matches||document.hidden)return;const dt=Math.min(.1,(now-last)/1000||.016);last=now;const idle=58+9*(.7*Math.sin(now/1000*.21)+.3*Math.sin(now/1000*.077+1.3));const target=inside?(30+52*Math.max(0,Math.min(1,px/root.clientWidth)))*.75+idle*.25:idle;const ease=(a,b,k)=>b+(a-b)*Math.pow(1-k,dt*60);beam=ease(beam,target,.035);x=ease(x,px,.16);y=ease(y,py,.16);g=ease(g,inside?1:0,.06);paint();frame=requestAnimationFrame(tick);}function start(){if(!frame&&visible&&!reduce.matches&&!document.hidden){last=performance.now();frame=requestAnimationFrame(tick);}}function stop(){if(frame)cancelAnimationFrame(frame);frame=0;}function reveal(){if(!seen){seen=true;root.classList.remove('csf-pending');}}if(window.IntersectionObserver){if(!reduce.matches)root.classList.add('csf-pending');new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible){reveal();start();}else stop();},{threshold:.05}).observe(root);}else{visible=true;reveal();start();}document.addEventListener('visibilitychange',()=>document.hidden?stop():start());const change=()=>{if(reduce.matches){stop();reveal();beam=58;g=0;paint();}else start();};if(reduce.addEventListener)reduce.addEventListener('change',change);else reduce.addListener(change);root.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||reduce.matches)return;const r=root.getBoundingClientRect();px=e.clientX-r.left;py=e.clientY-r.top;inside=true;});root.addEventListener('pointerleave',()=>inside=false);letters.forEach(el=>{el.addEventListener('click',()=>{if(reduce.matches)return;el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop');});el.addEventListener('animationend',()=>el.classList.remove('hop'));});})();</script><script>
-(()=>{const root=document.getElementById('como-trabajamos');if(!root||!window.IntersectionObserver||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-const observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(!e.isIntersecting)return;const el=e.target;el.classList.remove('word-pending');el.classList.add('word-active');observer.unobserve(el);});},{rootMargin:'-7% 0px -7% 0px',threshold:.12});
-root.querySelectorAll('[data-word-reveal]').forEach(el=>{const text=el.textContent.trim(),words=text.split(/\s+/);el.setAttribute('aria-label',text);el.textContent='';words.forEach((w,i)=>{if(i)el.append(document.createTextNode(' '));const span=document.createElement('span');span.className='method-word';span.setAttribute('aria-hidden','true');span.style.setProperty('--word-delay',Math.min(i*.045,.85)+'s');span.textContent=w;el.append(span);});el.classList.add('word-pending');observer.observe(el);});})();
+(()=>{
+ const root=document.getElementById('como-trabajamos');
+ if(!root||!window.IntersectionObserver)return;
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ if(reduced.matches)return;
+ const pending=new Map();
+ function finish(el){
+   const state=pending.get(el);if(!state)return;
+   clearTimeout(state.timer);el.removeEventListener('animationend',state.end);
+   el.classList.remove('word-pending','word-active');
+   el.textContent=state.text;el.removeAttribute('aria-label');
+   pending.delete(el);observer.unobserve(el);
+ }
+ const observer=new IntersectionObserver(entries=>{
+   for(const e of entries){
+     const el=e.target,state=pending.get(el);if(!state)continue;
+     if(!e.isIntersecting){if(state.started)finish(el);continue;}
+     if(state.started)continue;state.started=true;
+     if(reduced.matches){finish(el);continue;}
+     el.classList.remove('word-pending');el.classList.add('word-active');
+     state.end=event=>{if(event.target===state.last&&(event.animationName==='method-word-in'||event.animationName==='method-mobile-word-in'))finish(el);};
+     el.addEventListener('animationend',state.end);
+     state.timer=setTimeout(()=>finish(el),1900);
+   }
+ },{rootMargin:'-5% 0px -5% 0px',threshold:.08});
+ root.querySelectorAll('[data-word-reveal]').forEach(el=>{
+   const text=el.textContent.trim(),words=text.split(/\s+/),fragment=document.createDocumentFragment();
+   el.setAttribute('aria-label',text);let last;
+   words.forEach((w,i)=>{if(i)fragment.appendChild(document.createTextNode(' '));const span=document.createElement('span');span.className='method-word';span.setAttribute('aria-hidden','true');span.style.setProperty('--word-delay',Math.min(i*.045,.85)+'s');span.textContent=w;fragment.appendChild(span);last=span;});
+   el.textContent='';el.appendChild(fragment);el.classList.add('word-pending');
+   pending.set(el,{text,last,started:false,timer:0,end:null});observer.observe(el);
+ });
+ function onPreference(){if(reduced.matches)for(const el of Array.from(pending.keys()))finish(el);}
+ if(reduced.addEventListener)reduced.addEventListener('change',onPreference);else reduced.addListener(onPreference);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const [el,state] of pending)if(state.started)finish(el);});
+})();
 (()=>{const toggle=document.querySelector('.faq-master'),list=document.getElementById('faq-all');if(!toggle||!list)return;toggle.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')!=='true';toggle.setAttribute('aria-expanded',String(open));list.hidden=!open;toggle.querySelector('span').textContent=open?'Ocultar las preguntas frecuentes':'Ver las preguntas frecuentes';});})();
 </script></body></html>
