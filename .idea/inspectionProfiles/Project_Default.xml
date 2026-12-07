@@ -1,0 +1,74 @@
+<component name="InspectionProjectProfileManager">
+  <profile version="1.0">
+    <option name="myName" value="Project Default" />
+    <inspection_tool class="PyPackageRequirementsInspection" enabled="true" level="WARNING" enabled_by_default="true">
+      <option name="ignoredPackages">
+        <list>
+          <option value="alembic" />
+          <option value="arabic-reshaper" />
+          <option value="asn1crypto" />
+          <option value="certifi" />
+          <option value="cffi" />
+          <option value="chardet" />
+          <option value="charset-normalizer" />
+          <option value="cryptography" />
+          <option value="cssselect2" />
+          <option value="dominate" />
+          <option value="et_xmlfile" />
+          <option value="Flask-Bootstrap" />
+          <option value="Flask-Login" />
+          <option value="Flask-Migrate" />
+          <option value="Flask-SQLAlchemy" />
+          <option value="Flask-WTF" />
+          <option value="greenlet" />
+          <option value="gunicorn" />
+          <option value="html5lib" />
+          <option value="idna" />
+          <option value="lxml" />
+          <option value="Mako" />
+          <option value="numpy" />
+          <option value="openpyxl" />
+          <option value="oscrypto" />
+          <option value="packaging" />
+          <option value="pandas" />
+          <option value="pillow" />
+          <option value="pycparser" />
+          <option value="pyHanko" />
+          <option value="pyhanko-certvalidator" />
+          <option value="pypdf" />
+          <option value="python-bidi" />
+          <option value="python-dateutil" />
+          <option value="pytz" />
+          <option value="PyYAML" />
+          <option value="reportlab" />
+          <option value="requests" />
+          <option value="six" />
+          <option value="SQLAlchemy" />
+          <option value="svglib" />
+          <option value="tinycss2" />
+          <option value="typing_extensions" />
+          <option value="tzdata" />
+          <option value="tzlocal" />
+          <option value="uritools" />
+          <option value="urllib3" />
+          <option value="visitor" />
+          <option value="webencodings" />
+          <option value="WTForms" />
+          <option value="xhtml2pdf" />
+          <option value="asgiref" />
+          <option value="Django" />
+          <option value="django-filter" />
+          <option value="django-import-export" />
+          <option value="sqlparse" />
+          <option value="waitress" />
+          <option value="django-simple-history" />
+          <option value="whitenoise" />
+          <option value="psycopg2-binary" />
+          <option value="escpos" />
+          <option value="Flask" />
+          <option value="pywhatkit" />
+        </list>
+      </option>
+    </inspection_tool>
+  </profile>
+</component>
